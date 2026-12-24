@@ -1,0 +1,11 @@
+{
+  "name": "capture-where-rails",
+  "private": true,
+  "scripts": {
+    "cypress": "bin/cypress",
+    "cypress:open": "bin/cypress open"
+  },
+  "devDependencies": {
+    "cypress": "^16.7.0"
+  }
+}
