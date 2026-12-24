@@ -1,0 +1,9 @@
+<% errors = form.object.errors.full_messages_for(name) %>
+<% error_id = "#{form.field_id(name)}_error" %>
+<div class="field">
+  <%= form.label name, label %>
+  <%= yield(errors.any? ? { aria: { invalid: true, describedby: error_id } } : {}) %>
+  <% if errors.any? %>
+    <p class="field-error" id="<%= error_id %>"><%= errors.to_sentence %></p>
+  <% end %>
+</div>

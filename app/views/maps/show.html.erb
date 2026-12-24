@@ -1,0 +1,33 @@
+<% content_for :head, stylesheet_link_tag("leaflet") %>
+<% turbo_exempts_page_from_cache %>
+
+<div class="map-page">
+  <header class="masthead">
+    <div class="map-title">
+      <%= link_to locations_path, class: "icon-button", "aria-label": "Back to your locations" do %>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <% end %>
+      <h1>Your map</h1>
+    </div>
+    <% if @unmapped_count.positive? %>
+      <p class="alert" role="status">
+        <%= pluralize(@unmapped_count, "saved location") %>
+        <%= @unmapped_count == 1 ? "isn't shown, because its" : "aren't shown, because their" %>
+        exact position wasn't recorded.
+      </p>
+    <% end %>
+  </header>
+  <% if @locations.any? %>
+    <main id="map" aria-label="Map of your saved locations" data-controller="map">
+      <% @locations.each do |location| %>
+        <%= tag.template data: { map_target: "place", latitude: location.latitude, longitude: location.longitude, street: location.street } do %>
+          <%= render "locations/postcard_top", location: %>
+          <p class="popup-note"><%= location.note %></p>
+        <% end %>
+      <% end %>
+      <noscript><p class="field-error">The map needs JavaScript.</p></noscript>
+    </main>
+  <% else %>
+    <main class="inner"><p class="empty">Save a location and it will show up here.</p></main>
+  <% end %>
+</div>

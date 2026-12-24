@@ -1,0 +1,29 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: capture-where-rails
+    runtime: ruby
+    # Keep this line. Render picks a paid plan when it is missing.
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: bundle install && bin/rails assets:precompile
+    # Migrations run here because pre-deploy commands need a paid plan.
+    startCommand: bin/rails db:migrate && exec bundle exec puma
+    healthCheckPath: /up
+    envVars:
+      - key: RAILS_ENV
+        value: production
+      - key: BUNDLE_WITHOUT
+        value: development:test
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: DATABASE_URL # Neon connection string; Render asks for it
+        sync: false
+      - key: CLIENT_IP_HEADER
+        value: CF-Connecting-IP
+      - key: RAILS_MAX_THREADS
+        value: "5"
+      # Rate limits and OpenStreetMap request spacing are per process, so keep a single one.
+      - key: WEB_CONCURRENCY
+        value: "0"

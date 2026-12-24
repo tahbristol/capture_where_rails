@@ -1,0 +1,9 @@
+<li class="postcard" id="<%= dom_id(location) %>">
+  <%= render "locations/postcard_top", location: %>
+  <div class="postcard-bottom">
+    <span><%= location.note %></span>
+    <%= button_to location_path(location), method: :delete, class: "icon-button", "aria-label": "Delete #{location.street}" do %>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+    <% end %>
+  </div>
+</li>

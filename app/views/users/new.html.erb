@@ -1,0 +1,14 @@
+<%= form_with model: @user, url: signup_path, class: "card" do |form| %>
+  <h1>Sign up</h1>
+  <%= render "field", form:, name: :email, label: "Email address" do |options| %>
+    <%= form.email_field :email, required: true, maxlength: 254, autocomplete: "email", **options %>
+  <% end %>
+  <%= render "field", form:, name: :password, label: "Password" do |options| %>
+    <%= form.password_field :password, required: true, minlength: 10, autocomplete: "new-password", **options %>
+  <% end %>
+  <%= render "field", form:, name: :password_confirmation, label: "Confirm password" do |options| %>
+    <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", **options %>
+  <% end %>
+  <%= form.button "Sign up", class: "button button-wide" %>
+<% end %>
+<p class="center">Have an account? <%= link_to "Log in", login_path %></p>

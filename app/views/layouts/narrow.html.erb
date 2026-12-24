@@ -1,0 +1,10 @@
+<% content_for :body do %>
+  <header class="masthead">
+    <div class="inner narrow">
+      <p class="brand">captureWHERE</p>
+      <%= render "shared/messages" %>
+    </div>
+  </header>
+  <main class="inner narrow"><%= yield %></main>
+<% end %>
+<%= render template: "layouts/application" %>

@@ -1,0 +1,40 @@
+<header class="masthead">
+  <div class="inner">
+    <div class="masthead-row">
+      <p class="brand">captureWHERE</p>
+      <%= button_to logout_path, method: :delete, class: "icon-button", "aria-label": "Log out",
+            form: { data: { turbo_confirm: "Are you sure you want to log out?" } } do %>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h9"/></svg>
+      <% end %>
+    </div>
+    <%= render "shared/messages" %>
+    <%= form_with model: Location.new, id: "save-form", data: {
+          controller: "save-location",
+          action: "submit->save-location#locate turbo:submit-end->save-location#finish turbo:fetch-request-error->save-location#offline"
+        } do |form| %>
+      <%= form.hidden_field :latitude, data: { save_location_target: "latitude" } %>
+      <%= form.hidden_field :longitude, data: { save_location_target: "longitude" } %>
+      <%= form.label :note, "Write a note (optional)", for: "note" %>
+      <%= form.text_field :note, id: "note", maxlength: 255, autocomplete: "off" %>
+      <div class="actions">
+        <%= form.button "Save location", class: "button", data: { save_location_target: "button" } %>
+        <%= link_to map_path, class: "button button-outline" do %>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500L9 4zM9 4v13.500M15 6.500V20"/></svg>
+          Map
+        <% end %>
+      </div>
+      <p id="save-status" role="status" data-save-location-target="status"></p>
+      <noscript><p class="field-error">Saving a location needs JavaScript.</p></noscript>
+    <% end %>
+  </div>
+</header>
+
+<main class="inner">
+  <h1>Your locations</h1>
+  <ul id="address-list"><%= render @locations %></ul>
+  <p class="empty">Nothing here yet. Save where you are and it will arrive as a postcard.</p>
+  <footer>
+    <p>Signed in as <%= Current.user.email %></p>
+    <p>Addresses and maps © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
+  </footer>
+</main>
