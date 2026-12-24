@@ -9,7 +9,7 @@ class ReverseGeocoder
   # The lookup failed. The message is safe to show to users.
   class Error < StandardError; end
 
-  ENDPOINT = "https://nominatim.openstreetmap.org/reverse"
+  ENDPOINT = ENV.fetch("NOMINATIM_URL", "https://nominatim.openstreetmap.org/reverse")
   USER_AGENT = "captureWHERE/3.0"
   NETWORK_ERRORS = [
     SocketError, SystemCallError, IOError, Timeout::Error, OpenSSL::SSL::SSLError,
@@ -49,7 +49,8 @@ class ReverseGeocoder
           "format" => "jsonv2", "lat" => format("%.6f", latitude), "lon" => format("%.6f", longitude),
           "accept-language" => "en"
         }.to_query
-        response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 10) do |http|
+        options = { use_ssl: uri.scheme == "https", open_timeout: 5, read_timeout: 10 }
+        response = Net::HTTP.start(uri.host, uri.port, **options) do |http|
           http.get(uri.request_uri, "User-Agent" => USER_AGENT)
         end
         fail_with "HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)

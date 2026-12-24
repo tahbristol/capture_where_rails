@@ -25,9 +25,34 @@ Browsers only share location with `localhost` or HTTPS sites.
 bin/ci
 ```
 
-This runs the tests, the style check and the security scans. To run the tests on Postgres, set
+This runs all the tests, the style check and the security scans. To run the tests on Postgres, set
 `DATABASE_URL` to an **empty, disposable** database (its contents are erased) and run
 `bin/rails test`.
+
+### Browser tests
+
+[Cypress](https://www.cypress.io) uses the app in a real browser, as a visitor would. You need
+[Node.js](https://nodejs.org) 22 or later. Install Cypress once:
+
+```bash
+npm install
+```
+
+Then run every browser test:
+
+```bash
+bin/cypress
+```
+
+Or choose tests and watch them run:
+
+```bash
+bin/cypress open
+```
+
+The tests are in `cypress/e2e`. `bin/cypress` starts its own copy of the app with an empty database,
+so your development data is safe. Address lookups, map images and the visitor's position are faked,
+so the tests never contact OpenStreetMap.
 
 ## Production settings
 
@@ -36,6 +61,7 @@ This runs the tests, the style check and the security scans. To run the tests on
 | `SECRET_KEY_BASE` | yes | Signs and encrypts cookies. Use `bin/rails secret` and keep it private. |
 | `DATABASE_URL` | yes | Postgres connection string. |
 | `CLIENT_IP_HEADER` | no | Header holding the visitor's IP address, for rate limits (`CF-Connecting-IP` on Render). Only set it if your host always overwrites that header. |
+| `NOMINATIM_URL` | no | Address lookup service. Defaults to OpenStreetMap's. |
 | `RAILS_MAX_THREADS` | no | Requests handled at once. Defaults to 3. |
 
 The app sends all visitors to HTTPS, so the host's proxy must set `X-Forwarded-Proto`.
@@ -57,8 +83,8 @@ address lookups are counted in memory, separately for each process.
 
 - Addresses come from OpenStreetMap's public Nominatim service, which is free and needs no key. Its
   [usage policy](https://operations.osmfoundation.org/policies/nominatim/) allows light use only: at
-  most one lookup a second for the whole app. For heavier use, change `app/models/reverse_geocoder.rb`
-  to a paid provider or your own server.
+  most one lookup a second for the whole app. For heavier use, set `NOMINATIM_URL`
+  to your own server, or change `app/models/reverse_geocoder.rb` to use a paid provider.
 - The map and the stamps use OpenStreetMap's free tiles, under its
   [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
 - [Leaflet](https://leafletjs.com) is bundled in `vendor/`. The fonts, Zilla Slab and Libre Franklin,

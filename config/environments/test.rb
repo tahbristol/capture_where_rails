@@ -18,15 +18,18 @@ Rails.application.configure do
   # Configure public file server for tests with cache-control for performance.
   config.public_file_server.headers = { "cache-control" => "public, max-age=3600" }
 
+  # bin/cypress sets this. The app then handles errors and forged requests as in production.
+  browser_tests = ENV["BROWSER_TESTS"].present?
+
   # Show full error reports.
-  config.consider_all_requests_local = true
+  config.consider_all_requests_local = !browser_tests
   config.cache_store = :memory_store # rate limits need one
 
   # Render exception templates for rescuable exceptions and raise for other exceptions.
   config.action_dispatch.show_exceptions = :rescuable
 
-  # Disable request forgery protection in test environment.
-  config.action_controller.allow_forgery_protection = false
+  # Disable request forgery protection in Rails tests.
+  config.action_controller.allow_forgery_protection = browser_tests
 
   # Print deprecation notices to the stderr.
   config.active_support.deprecation = :stderr

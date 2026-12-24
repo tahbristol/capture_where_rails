@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Runs the browser tests against a copy of the app with its own database.
+#
+#   bin/cypress             run them all
+#   bin/cypress open        choose and watch them in the Cypress app
+#   bin/cypress run --spec cypress/e2e/map.cy.js
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if [ ! -x node_modules/.bin/cypress ]; then
+  echo "Cypress isn't installed. Install Node.js, then run: npm install" >&2
+  exit 1
+fi
+
+export RAILS_ENV=test BROWSER_TESTS=1
+export DATABASE_URL=sqlite3:storage/cypress.sqlite3
+export CLIENT_IP_HEADER=X-Test-Visitor
+export NOMINATIM_URL=http://127.0.0.1:5101/reverse # served by cypress/support/fake_nominatim.js
+
+if curl --silent --output /dev/null http://localhost:5100/up; then
+  echo "Port 5100 is in use. Stop whatever is using it, then try again." >&2
+  exit 1
+fi
+
+rm -f storage/cypress.sqlite3*
+bin/rails db:prepare > /dev/null
+bundle exec puma --bind tcp://localhost:5100 > log/cypress-server.log 2>&1 &
+server=$!
+trap 'kill $server 2> /dev/null && wait $server || true' EXIT
+
+for _ in $(seq 60); do
+  curl --silent --fail --output /dev/null http://localhost:5100/up && break
+  if ! kill -0 $server 2> /dev/null; then
+    cat log/cypress-server.log >&2
+    exit 1
+  fi
+  sleep 0.5
+done
+
+[ $# -gt 0 ] || set -- run
+node_modules/.bin/cypress "$@"
